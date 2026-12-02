@@ -244,12 +244,12 @@ jobs:
       #       frontend/quiz/playwright-report/
       #     retention-days: 7
 
-  # AWS deployment runs only after CI passes on a push to main.
+  # AWS deployment runs only after CI passes on a push to main or the release branch.
   deploy-backend-aws:
     name: Deploy serverless backend (AWS SAM)
     needs: ci
     runs-on: ubuntu-24.04
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/20261126')
     # Serialize backend deployments so stack updates do not overlap.
     concurrency: deploy-aws-backend
     permissions:
@@ -337,7 +337,7 @@ jobs:
     name: Deploy frontend (ECR + EC2)
     needs: deploy-backend-aws
     runs-on: ubuntu-24.04
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/20261126')
     # Serialize frontend deployments to avoid overlapping EC2 container changes.
     concurrency: deploy-aws-frontend
     permissions:
@@ -408,7 +408,7 @@ jobs:
           image="$REGISTRY/quiz-frontend@$DIGEST"
           cosign sign --yes "$image"
           cosign verify \
-            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/.github/workflows/ci-cd.yaml@refs/heads/main" \
+            --certificate-identity "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/.github/workflows/ci-cd.yaml@$GITHUB_REF" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             "$image"
 
