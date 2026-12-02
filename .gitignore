@@ -19,8 +19,9 @@ serverless/.aws-sam/
 serverless/samconfig.toml
 serverless/local/config.json
 
-# Local database reset script
+# Local database reset scripts
 /clearTables.sh
+/clearTables.ps1
 
 # Private keys and certificates
 *.pem
