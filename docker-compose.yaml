@@ -52,7 +52,7 @@ services:
 
   db:
     container_name: quiz-container-postgres
-    image: postgres:16
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-root}
@@ -72,7 +72,7 @@ services:
 
   pgadmin:
     container_name: quiz-container-pgadmin
-    image: dpage/pgadmin4
+    image: dpage/pgadmin4:latest@sha256:3591b3d02910dcd817dec6fcaa681c278ba6966945283dd0ea0042731c330c83
     restart: always
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
