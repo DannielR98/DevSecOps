@@ -1,5 +1,8 @@
 FROM node:22-alpine
 
+# Apply available Alpine security updates
+RUN apk update && apk upgrade --no-cache
+
 WORKDIR /app
 
 # Basimagens npm bundlar sårbara interna beroenden (Trivy)
