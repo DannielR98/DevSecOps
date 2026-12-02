@@ -271,9 +271,9 @@ Frontend-enhetstester (`npm test`), BDD/E2E-tester (`npx playwright test`) samt 
 
 ### CD-delen (Continuous Deployment)
 
-Vid push till `main`, efter godkänd CI, deployar AWS-jobbet serverless-backenden med SAM till stacken `quiz-serverless`. Därefter byggs frontend med stackens API-adress, pushas till ECR och startas på EC2 via SSM.
+Vid push till `main` eller `release/20261126`, efter godkänd CI, deployar AWS-jobbet serverless-backenden med SAM till stacken `quiz-serverless`. Därefter byggs frontend med stackens API-adress, pushas till ECR och startas på EC2 via SSM. Båda brancherna deployar till samma AWS-miljö.
 
-Frontend-avbilden som publiceras till ECR signeras med Cosign och GitHub Actions OIDC. Signeringshändelser publiceras i Sigstores offentliga transparenslogg. Före EC2-driftsättningen verifierar CI ECR-avbildens signatur mot detta workflow på `main` och skickar den verifierade digesten till EC2. Signaturen verifieras i CI, inte på EC2; driftsättningen avbryts om signering eller verifiering misslyckas. AWS-rollen behöver rättigheter att läsa och publicera signaturartefakter i ECR-repositoryt.
+Frontend-avbilden som publiceras till ECR signeras med Cosign och GitHub Actions OIDC. Signeringshändelser publiceras i Sigstores offentliga transparenslogg. Före EC2-driftsättningen verifierar CI ECR-avbildens signatur mot workflow-refen för den aktuella branchen och skickar den verifierade digesten till EC2. Signaturen verifieras i CI, inte på EC2; driftsättningen avbryts om signering eller verifiering misslyckas. AWS-rollen behöver rättigheter att läsa och publicera signaturartefakter i ECR-repositoryt samt en OIDC-trust policy som tillåter både `main` och `release/20261126`.
 
 EC2-jobbet hämtar frontend-avbilden med den verifierade digesten och kontrollerar att containern svarar på port 80. SSM-utdata visas i jobbets logg. En befintlig frontend-container från samma ECR-repository ersätts, men andra containrar tas inte bort; en annan tjänst på port 80 måste stoppas eller flyttas manuellt. Instansen behöver AWS CLI, Docker, Bash, curl, SSM Agent och behörighet att hämta avbilden från ECR.
 

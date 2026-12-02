@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS build
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS build
 
 WORKDIR /app
 
@@ -23,18 +23,23 @@ ARG VITE_SUPABASE_URL
 RUN --mount=type=secret,id=supabase_anon_key,env=VITE_SUPABASE_ANON_KEY,required=true \
     test -n "$VITE_SUPABASE_ANON_KEY" && npm run build
 
-FROM nginx:1.31.7-alpine3.24
+FROM nginx:1.31.7-alpine3.24@sha256:892bb2152464f0c5d8972593a5f5afaf8054552580b699d95f8ff4af08c2d33d
 
 # nginx-module-xslt (och libxslt) behövs inte för statiska filer och har öppna CVE:er
 RUN apk del --no-cache nginx-module-xslt && \
-    apk add --no-cache libcap \
-      libxml2=2.13.9-r3 \
+    apk add --no-cache --upgrade \
+      busybox=1.37.0-r32 \
+      busybox-binsh=1.37.0-r32 \
+      libcrypto3=3.5.10-r0 \
+      libssl3=3.5.10-r0 \
+      ssl_client=1.37.0-r32 \
+      libcap \
+      libxml2=2.13.9-r5 \
       alpine-release=3.24.4-r0 \
       brotli-libs=1.2.1-r0 \
       curl=8.23.0-r0 \
       libcurl=8.23.0-r0 \
-      libexpat=2.10.0-r0 \
-      libxml2=2.13.9-r3 \
+      libexpat=2.11.0-r0 \
       libx11=1.8.14-r0 \
       musl=1.2.6-r3 \
       musl-utils=1.2.6-r3 \
